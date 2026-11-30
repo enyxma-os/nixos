@@ -57,10 +57,35 @@
         "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
       }
     },
+    "record": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "quickshell": [
+          "shell",
+          "quickshell"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795947568,
+        "narHash": "sha256-J+fxahzwe1KOmMxxvMik2wPyXcOBBagERqM9OY0XvVs=",
+        "ref": "refs/heads/main",
+        "rev": "bb86fd3a1ed43347b20f85561953a1e436d693f1",
+        "revCount": 11,
+        "type": "git",
+        "url": "https://codeberg.org/enyxma/record"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/enyxma/record"
+      }
+    },
     "root": {
       "inputs": {
         "hyprland": "hyprland",
         "nixpkgs": "nixpkgs",
+        "record": "record",
         "shell": "shell"
       }
     },

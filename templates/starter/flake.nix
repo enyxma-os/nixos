@@ -18,6 +18,12 @@
       url = "git+https://codeberg.org/enyxma/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    enyxma-record = {
+      url = "git+https://codeberg.org/enyxma/record";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.quickshell.follows = "enyxma-shell/quickshell";
+    };
   };
 
   outputs = {
@@ -25,6 +31,7 @@
     enyxma,
     enyxma-hyprland,
     enyxma-shell,
+    enyxma-record,
     ...
   }: {
     nixosConfigurations.enyxma-host = nixpkgs.lib.nixosSystem {
@@ -33,9 +40,9 @@
         enyxma.nixosModules.default
         enyxma-hyprland.nixosModules.default
         enyxma-shell.nixosModules.default
+        enyxma-record.nixosModules.default
         ./configuration.nix
       ];
     };
   };
 }
-

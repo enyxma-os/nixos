@@ -2,32 +2,33 @@
   config,
   lib,
   ...
-}:
-with lib; {
+}: let
+  cfg = config.enyxma.network;
+in {
   options.enyxma.network = {
-    enable = mkEnableOption "Enyxma Network and Firewall Baseline";
-    hostName = mkOption {
-      type = types.str;
+    enable = lib.mkEnableOption "Enyxma Network and Firewall Baseline";
+    hostName = lib.mkOption {
+      type = lib.types.str;
       default = "enyxma";
       description = "System hostname";
     };
   };
 
-  config = mkIf config.enyxma.network.enable {
+  config = lib.mkIf cfg.enable {
     networking = {
-      hostName = mkDefault config.enyxma.network.hostName;
-      networkmanager.enable = true;
+      hostName = lib.mkDefault cfg.hostName;
+      networkmanager.enable = lib.mkDefault true;
       firewall = {
-        enable = true;
-        allowPing = false;
-        logRefusedConnections = false;
+        enable = lib.mkDefault true;
+        allowPing = lib.mkDefault false;
+        logRefusedConnections = lib.mkDefault false;
       };
     };
 
     boot.kernel.sysctl = {
-      "net.ipv4.tcp_syncookies" = 1;
-      "net.ipv4.conf.all.rp_filter" = 1;
-      "net.ipv4.conf.default.rp_filter" = 1;
+      "net.ipv4.tcp_syncookies" = lib.mkOverride 900 1;
+      "net.ipv4.conf.all.rp_filter" = lib.mkOverride 900 1;
+      "net.ipv4.conf.default.rp_filter" = lib.mkOverride 900 1;
     };
   };
 }

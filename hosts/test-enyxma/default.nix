@@ -90,6 +90,7 @@
     desktop.enable = true;
     desktop.hyprland.enable = true;
     shell.enable = true;
+    record.enable = true;
     terminal.enable = true;
   };
 

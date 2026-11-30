@@ -11,6 +11,11 @@
       url = "git+https://codeberg.org/enyxma/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    record = {
+      url = "git+https://codeberg.org/enyxma/record";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.quickshell.follows = "shell/quickshell";
+    };
   };
 
   outputs = {
@@ -18,6 +23,7 @@
     nixpkgs,
     hyprland,
     shell,
+    record,
   }: let
     systems = ["x86_64-linux" "aarch64-linux"];
     forAllSystems = nixpkgs.lib.genAttrs systems;
@@ -38,14 +44,14 @@
     in {
       default = pkgs.mkShell {
         name = "enyxma-core-dev";
-        nativeBuildInputs = with pkgs; [
-          git
-          just
-          deadnix
-          statix
-          alejandra
-          shfmt
-          gitleaks
+        nativeBuildInputs = [
+          pkgs.git
+          pkgs.just
+          pkgs.deadnix
+          pkgs.statix
+          pkgs.alejandra
+          pkgs.shfmt
+          pkgs.gitleaks
         ];
 
         shellHook = ''
@@ -82,11 +88,15 @@
       audio = ./modules/audio.nix;
       core = ./modules/core.nix;
       desktop = ./modules/desktop.nix;
+      gaming = ./modules/gaming.nix;
       hardware = ./modules/hardware.nix;
       network = ./modules/network.nix;
+      passwords = ./modules/passwords.nix;
       persistence = ./modules/persistence.nix;
       security = ./modules/security.nix;
       terminal = ./modules/terminal.nix;
+      update = ./modules/update.nix;
+      virtualisation = ./modules/virtualisation.nix;
     };
 
     templates = {
@@ -104,12 +114,13 @@
       test-enyxma = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {
-          inherit self hyprland shell;
+          inherit self hyprland shell record;
         };
         modules = [
           self.nixosModules.default
           hyprland.nixosModules.default
           shell.nixosModules.default
+          record.nixosModules.default
           ./hosts/test-enyxma
         ];
       };

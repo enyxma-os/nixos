@@ -3,8 +3,7 @@
   lib,
   pkgs,
   ...
-}:
-with lib; let
+}: let
   cfg = config.enyxma.security;
   blockedNpm = pkgs.writeShellScriptBin "npm" ''
     echo "HATA: npm kullanımı bu sistemde kesinlikle yasaktır. pnpm kullanınız." >&2
@@ -18,38 +17,38 @@ with lib; let
   '';
 in {
   options.enyxma.security = {
-    enable = mkEnableOption "Enyxma Zero-Trust Security Baseline";
-    banNpm = mkOption {
-      type = types.bool;
+    enable = lib.mkEnableOption "Enyxma Zero-Trust Security Baseline";
+    banNpm = lib.mkOption {
+      type = lib.types.bool;
       default = true;
       description = "Zero-trust policy to ban npm and npx binaries";
     };
-    hardenedKernel = mkOption {
-      type = types.bool;
+    hardenedKernel = lib.mkOption {
+      type = lib.types.bool;
       default = true;
       description = "Enable security hardening sysctl parameters";
     };
   };
 
-  config = mkIf cfg.enable {
+  config = lib.mkIf cfg.enable {
     security = {
-      sudo.enable = true;
-      polkit.enable = true;
+      sudo.enable = lib.mkDefault true;
+      polkit.enable = lib.mkDefault true;
     };
 
-    boot.kernel.sysctl = mkIf cfg.hardenedKernel {
-      "kernel.kptr_restrict" = 2;
-      "kernel.dmesg_restrict" = 1;
-      "kernel.printk" = "3 3 3 3";
-      "kernel.unprivileged_bpf_disabled" = 1;
-      "fs.protected_hardlinks" = 1;
-      "fs.protected_symlinks" = 1;
-      "fs.protected_fifos" = 2;
-      "fs.protected_regular" = 2;
-      "fs.suid_dumpable" = 0;
+    boot.kernel.sysctl = lib.mkIf cfg.hardenedKernel {
+      "kernel.kptr_restrict" = lib.mkOverride 900 2;
+      "kernel.dmesg_restrict" = lib.mkOverride 900 1;
+      "kernel.printk" = lib.mkOverride 900 "3 3 3 3";
+      "kernel.unprivileged_bpf_disabled" = lib.mkOverride 900 1;
+      "fs.protected_hardlinks" = lib.mkOverride 900 1;
+      "fs.protected_symlinks" = lib.mkOverride 900 1;
+      "fs.protected_fifos" = lib.mkOverride 900 2;
+      "fs.protected_regular" = lib.mkOverride 900 2;
+      "fs.suid_dumpable" = lib.mkOverride 900 0;
     };
 
-    environment.systemPackages = mkIf cfg.banNpm [
+    environment.systemPackages = lib.mkIf cfg.banNpm [
       blockedNpm
       blockedNpx
       pkgs.pnpm
