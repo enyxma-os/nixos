@@ -245,9 +245,13 @@
       CUR_SYS=$(readlink -f /run/current-system 2>/dev/null || echo "")
       NEEDS_BOOT=0
       if [ -n "$CUR_SYS" ]; then
-        CUR_CORE=$(nix-store -qR "$CUR_SYS" 2>/dev/null | grep -E -- '-(systemd|dbus-broker|linux)-[0-9]' | sort || true)
-        NEW_CORE=$(nix-store -qR "$DRV" 2>/dev/null | grep -E -- '-(systemd|dbus-broker|linux)-[0-9]' | sort || true)
-        if [ "$CUR_CORE" != "$NEW_CORE" ]; then
+        CUR_REFS=$(nix-store -qR "$CUR_SYS" 2>/dev/null || true)
+        NEW_SYSTEMD=$(nix eval --raw "$FLAKE_DIR#nixosConfigurations.$TARGET_HOST.config.systemd.package.outPath" 2>/dev/null || echo "")
+        NEW_KERNEL=$(nix eval --raw "$FLAKE_DIR#nixosConfigurations.$TARGET_HOST.config.boot.kernelPackages.kernel.outPath" 2>/dev/null || echo "")
+        if [ -n "$NEW_SYSTEMD" ] && ! printf '%s\n' "$CUR_REFS" | grep -Fxq "$NEW_SYSTEMD"; then
+          NEEDS_BOOT=1
+        fi
+        if [ -n "$NEW_KERNEL" ] && ! printf '%s\n' "$CUR_REFS" | grep -Fxq "$NEW_KERNEL"; then
           NEEDS_BOOT=1
         fi
       fi
