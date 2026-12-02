@@ -2,13 +2,31 @@
   config,
   lib,
   ...
-}:
-with lib; {
+}: {
   options.enyxma.hardware = {
-    enable = mkEnableOption "Enyxma Hardware and Storage Abstractions";
+    enable = lib.mkEnableOption "Enyxma Universal Hardware and Storage Defaults";
   };
 
-  config = mkIf config.enyxma.hardware.enable {
-    hardware.enableRedistributableFirmware = true;
+  config = lib.mkIf config.enyxma.hardware.enable {
+    hardware = {
+      enableRedistributableFirmware = lib.mkDefault true;
+      graphics = {
+        enable = lib.mkDefault true;
+        enable32Bit = lib.mkDefault true;
+      };
+    };
+
+    zramSwap = {
+      enable = lib.mkDefault true;
+      algorithm = lib.mkDefault "zstd";
+    };
+
+    services = {
+      fwupd.enable = lib.mkDefault true;
+      fstrim = {
+        enable = lib.mkDefault true;
+        interval = lib.mkDefault "weekly";
+      };
+    };
   };
 }
