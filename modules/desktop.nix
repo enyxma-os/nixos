@@ -94,7 +94,11 @@ in {
 
     environment.sessionVariables = {
       QS_CONFIG_PATH = "$HOME/.local/share/enyxma-shell/runtime/shell.qml";
-      NIXOS_OZONE_WL = "1";
+      NIXOS_OZONE_WL = lib.mkDefault "1";
+      ELECTRON_OZONE_PLATFORM_HINT = lib.mkDefault "auto";
+      MOZ_ENABLE_WAYLAND = lib.mkDefault "1";
+      QT_QPA_PLATFORM = lib.mkDefault "wayland;xcb";
+      QT_WAYLAND_DISABLE_WINDOWDECORATION = lib.mkDefault "1";
     };
 
     xdg.portal = {
@@ -141,6 +145,10 @@ in {
 
     services = {
       upower.enable = lib.mkDefault true;
+      udisks2.enable = lib.mkDefault true;
+      gvfs.enable = lib.mkDefault true;
+      tumbler.enable = lib.mkDefault true;
+      power-profiles-daemon.enable = lib.mkDefault true;
       xserver.enable = lib.mkIf cfg.sddm.enable (lib.mkDefault true);
       displayManager = lib.mkIf cfg.sddm.enable {
         defaultSession = lib.mkDefault "hyprland-uwsm";
