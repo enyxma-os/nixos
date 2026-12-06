@@ -396,11 +396,14 @@
     else:
         add("session", "QS_CONFIG_PATH", "OK", "Global kirlenme yok")
 
+    rc_pol, out_pol, _ = run(["systemctl", "--user", "is-active", "hyprpolkitagent"], env=env)
     polkit = shutil.which("hyprpolkitagent") or shutil.which("polkit-gnome-authentication-agent-1")
-    if polkit:
+    if rc_pol == 0:
+        add("session", "Polkit GUI Ajani", "OK", "hyprpolkitagent.service active")
+    elif polkit:
         add("session", "Polkit GUI Ajani", "OK", os.path.basename(polkit))
     else:
-        add("session", "Polkit GUI Ajani", "WARN", "hyprpolkitagent bulunamadi", "enyxma.security.enable = true ile kurulur")
+        add("session", "Polkit GUI Ajani", "WARN", "hyprpolkitagent aktif degil", "enyxma.security.enable = true ile kurulur")
 
     # 2. Hyprland & Lua API
     if shutil.which("hyprctl") and env.get("HYPRLAND_INSTANCE_SIGNATURE"):
