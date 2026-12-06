@@ -335,6 +335,186 @@
     esac
   '';
 
+  enyxmaDoctorPy = pkgs.writeText "enyxma-doctor.py" ''
+    import glob
+    import json
+    import os
+    import shutil
+    import subprocess
+    import sys
+
+    AS_JSON = "--json" in sys.argv
+    WRITE_LOGS = "--logs" in sys.argv
+
+    checks = []
+
+    def add(group, name, status, detail, hint=""):
+        checks.append({
+            "group": group,
+            "name": name,
+            "status": status,
+            "detail": detail,
+            "hint": hint,
+        })
+
+    def run(cmd, env=None, timeout=4):
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+            return p.returncode, p.stdout.strip(), p.stderr.strip()
+        except Exception as e:
+            return 1, "", str(e)
+
+    env = os.environ.copy()
+    xrd = env.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    env["XDG_RUNTIME_DIR"] = xrd
+
+    if not env.get("WAYLAND_DISPLAY"):
+        socks = sorted(glob.glob(os.path.join(xrd, "wayland-*")))
+        socks = [s for s in socks if not s.endswith(".lock")]
+        if socks:
+            env["WAYLAND_DISPLAY"] = os.path.basename(socks[0])
+
+    if not env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        hdir = os.path.join(xrd, "hypr")
+        if os.path.isdir(hdir):
+            insts = sorted(os.listdir(hdir), key=lambda d: os.path.getmtime(os.path.join(hdir, d)), reverse=True)
+            for d in insts:
+                if os.path.exists(os.path.join(hdir, d, ".socket.sock")):
+                    env["HYPRLAND_INSTANCE_SIGNATURE"] = d
+                    break
+
+    # 1. Session & Environment
+    if os.environ.get("WAYLAND_DISPLAY"):
+        add("session", "WAYLAND_DISPLAY", "OK", os.environ["WAYLAND_DISPLAY"])
+    elif env.get("WAYLAND_DISPLAY"):
+        add("session", "WAYLAND_DISPLAY", "WARN", f"Ortamda yok, soket algilandi: {env['WAYLAND_DISPLAY']}", "SSH/TTY disinda masaustu terminalinden calistirin")
+    else:
+        add("session", "WAYLAND_DISPLAY", "FAIL", "Aktif Wayland oturumu bulunamadi")
+
+    if env.get("QS_CONFIG_PATH"):
+        add("session", "QS_CONFIG_PATH", "WARN", f"Global tanimli: {env['QS_CONFIG_PATH']}", "enyxma-nixos guncellemesi ile kaldirilmasi onerilir")
+    else:
+        add("session", "QS_CONFIG_PATH", "OK", "Global kirlenme yok")
+
+    polkit = shutil.which("hyprpolkitagent") or shutil.which("polkit-gnome-authentication-agent-1")
+    if polkit:
+        add("session", "Polkit GUI Ajani", "OK", os.path.basename(polkit))
+    else:
+        add("session", "Polkit GUI Ajani", "WARN", "hyprpolkitagent bulunamadi", "enyxma.security.enable = true ile kurulur")
+
+    # 2. Hyprland & Lua API
+    if shutil.which("hyprctl") and env.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        rc, out, err = run(["hyprctl", "configerrors"], env=env)
+        if rc == 0 and not out:
+            add("hyprland", "hyprctl configerrors", "OK", "Yapilandirma hatasi yok")
+        elif rc == 0:
+            add("hyprland", "hyprctl configerrors", "FAIL", out.splitlines()[0], "hyprctl configerrors ile detaylari inceleyin")
+        else:
+            add("hyprland", "hyprctl configerrors", "WARN", err or "Hyprland soketine ulasilamadi")
+
+        rc_ev, out_ev, err_ev = run(["hyprctl", "eval", "local _ = hl.dsp.focus({ workspace = 1 })"], env=env)
+        if rc_ev == 0 and out_ev == "ok":
+            add("hyprland", "Lua Dispatcher API", "OK", "hl.dsp.* canli dogrulandi")
+        else:
+            add("hyprland", "Lua Dispatcher API", "FAIL", err_ev or out_ev or "hl.dsp dogrulanamadi")
+    else:
+        add("hyprland", "Hyprland IPC", "WARN", "Aktif Hyprland ornegi bulunamadi")
+
+    for bin_name in ("hypridle", "hyprlock"):
+        p = shutil.which(bin_name)
+        add("hyprland", bin_name, "OK" if p else "FAIL", p or "PATH icinde bulunamadi")
+
+    # 3. Enyxma Shell & State
+    rc_sh, out_sh, _ = run(["systemctl", "--user", "is-active", "enyxma-shell"], env=env)
+    add("shell", "enyxma-shell.service", "OK" if rc_sh == 0 else "FAIL", out_sh or "inactive")
+
+    rc_pid, pid_out, _ = run(["pgrep", "-f", "quickshell.*enyxma-shell"])
+    if rc_pid == 0 and pid_out:
+        pid = pid_out.splitlines()[0]
+        try:
+            with open(f"/proc/{pid}/environ", "rb") as f:
+                raw_env = f.read().decode("utf-8", errors="ignore").split("\0")
+            path_line = next((x[5:] for x in raw_env if x.startswith("PATH=")), "")
+            if "/run/current-system/sw/bin" in path_line:
+                add("shell", "enyxma-shell PATH", "OK", "/run/current-system/sw/bin mevcut")
+            else:
+                add("shell", "enyxma-shell PATH", "FAIL", "/run/current-system/sw/bin eksik", "enyxma-shell guncelleyip servisi yeniden baslatin")
+        except Exception as e:
+            add("shell", "enyxma-shell PATH", "WARN", str(e))
+
+    cfg_dir = os.path.join(os.path.expanduser("~"), ".config", "enyxma")
+    for fname in ("settings.json", "colors.json", "wallpaper.json"):
+        fpath = os.path.join(cfg_dir, fname)
+        if not os.path.exists(fpath):
+            add("shell", f"enyxma/{fname}", "WARN", "Henuz olusturulmamis")
+        else:
+            try:
+                with open(fpath, "r", encoding="utf-8") as f:
+                    json.load(f)
+                add("shell", f"enyxma/{fname}", "OK", "Gecerli JSON")
+            except Exception as e:
+                add("shell", f"enyxma/{fname}", "FAIL", f"Bozuk JSON: {e}")
+
+    # 4. Audio, Portals & Record
+    for unit in ("pipewire", "wireplumber", "xdg-desktop-portal", "xdg-desktop-portal-hyprland", "enyxma-recordd", "enyxma-record-studio"):
+        rc_u, out_u, _ = run(["systemctl", "--user", "is-active", unit], env=env)
+        st = "OK" if rc_u == 0 else ("WARN" if unit.startswith("enyxma-record") else "FAIL")
+        add("services", unit, st, out_u or "inactive")
+
+    plugin_manifest = os.path.join(cfg_dir, "plugins", "record", "manifest.json")
+    if os.path.exists(plugin_manifest):
+        add("record", "KAYIT Bar Eklentisi", "OK", plugin_manifest)
+    else:
+        add("record", "KAYIT Bar Eklentisi", "WARN", "manifest.json bulunamadi", "enyxma.record.enable = true ve tmpfiles kontrol edin")
+
+    if shutil.which("enyxma-record"):
+        rc_r, out_r, err_r = run(["enyxma-record", "status", "--json"], env=env)
+        if rc_r == 0:
+            add("record", "enyxma-record IPC", "OK", "Daemon yanit veriyor")
+        else:
+            add("record", "enyxma-record IPC", "WARN", err_r or "Daemon yanit vermedi")
+
+    log_path = "/tmp/enyxma-doctor.log"
+    if WRITE_LOGS:
+        _, j_out, _ = run([
+            "journalctl", "--user",
+            "-u", "enyxma-shell", "-u", "enyxma-recordd", "-u", "enyxma-record-studio",
+            "-b", "-n", "120", "--no-pager"
+        ], env=env, timeout=6)
+        with open(log_path, "w", encoding="utf-8") as lf:
+            lf.write(json.dumps(checks, indent=2, ensure_ascii=False) + "\n\n=== USER JOURNAL ===\n" + j_out + "\n")
+
+    ok_n = sum(1 for c in checks if c["status"] == "OK")
+    warn_n = sum(1 for c in checks if c["status"] == "WARN")
+    fail_n = sum(1 for c in checks if c["status"] == "FAIL")
+
+    if AS_JSON:
+        print(json.dumps({"ok": ok_n, "warn": warn_n, "fail": fail_n, "checks": checks}, indent=2, ensure_ascii=False))
+    else:
+        GREEN, YELLOW, RED, CYAN, RESET, BOLD = "\033[32m", "\033[33m", "\033[31m", "\033[36m", "\033[0m", "\033[1m"
+        print(f"{CYAN}{BOLD}Enyxma OS Sistem Sagligi (enyxma doctor){RESET}")
+        print("")
+        last_g = None
+        for c in checks:
+            if c["group"] != last_g:
+                last_g = c["group"]
+                print(f"{BOLD}[{last_g.upper()}]{RESET}")
+            col = GREEN if c["status"] == "OK" else (YELLOW if c["status"] == "WARN" else RED)
+            print(f"  {col}[{c['status']:4s}]{RESET} {c['name']:<28s} {c['detail']}")
+            if c["hint"]:
+                print(f"         -> {c['hint']}")
+        print("")
+        print(f"Ozet: {GREEN}{ok_n} OK{RESET}, {YELLOW}{warn_n} WARN{RESET}, {RED}{fail_n} FAIL{RESET}")
+        if WRITE_LOGS:
+            print(f"Gunluk dosyasi: {log_path}")
+
+    sys.exit(1 if fail_n > 0 else 0)
+  '';
+
+  enyxmaDoctor = pkgs.writeShellScriptBin "enyxma-doctor" ''
+    exec ${pkgs.python3}/bin/python3 ${enyxmaDoctorPy} "$@"
+  '';
+
   enyxmaCli = pkgs.writeShellScriptBin "enyxma" ''
     set -euo pipefail
     SUB="''${1:-help}"
@@ -353,6 +533,9 @@
       rollback)
         exec ${enyxmaUpdate}/bin/enyxma-update rollback "$@"
         ;;
+      doctor)
+        exec ${enyxmaDoctor}/bin/enyxma-doctor "$@"
+        ;;
       *)
         echo "Enyxma OS Yonetim Komutlari"
         echo ""
@@ -363,6 +546,7 @@
         echo "  apply [enyxma|unstable|stable|all]  Moduler flake guncellemesi yapar ve dogrular"
         echo "  check                           Flake ve git guncellemelerini denetler"
         echo "  rollback                        Onceki nesle geri doner"
+        echo "  doctor [--json] [--logs]        Tum Enyxma bilesenlerinin sagligini denetler"
         ;;
     esac
   '';
@@ -414,6 +598,7 @@ in {
       pkgs.nvd
       pkgs.nix-output-monitor
       enyxmaUpdate
+      enyxmaDoctor
       enyxmaCli
     ];
 

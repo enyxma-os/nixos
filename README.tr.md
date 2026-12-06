@@ -45,7 +45,7 @@ Bu depodaki tüm kod ve yapılandırmalar [CONSTITUTION.md](./CONSTITUTION.md) h
 | `enyxma.audio` | Ses Yığını | Düşük gecikmeli PipeWire, WirePlumber, PulseAudio uyumluluğu |
 | `enyxma.persistence` | Yerel Impermanence | `/persist` Btrfs bind-mount dizin ve dosya yönetimi |
 | `enyxma.desktop` | Grafik Altyapısı | Hyprland, Wayland ortam değişkenleri, XDG portalları, SDDM, fontlar |
-| `enyxma.update` | Güvenli Güncelleme | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`), başarısız `nix eval` durumunda `flake.lock` geri alma, `nh`, `nvd`, `nom` |
+| `enyxma.update` | Güvenli Güncelleme | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`, `doctor`), başarısız `nix eval` durumunda `flake.lock` geri alma, `nh`, `nvd`, `nom` |
 
 ---
 

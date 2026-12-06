@@ -45,7 +45,7 @@ The core system composes external micro-repositories as modular Lego blocks via 
 | `enyxma.audio` | Audio Stack | Low-latency PipeWire, WirePlumber, PulseAudio compatibility |
 | `enyxma.persistence` | Native Impermanence | `/persist` Btrfs bind-mount directory and file management |
 | `enyxma.desktop` | Graphics Stack | Hyprland, Wayland environment variables, XDG portals, SDDM, fonts |
-| `enyxma.update` | Safe Updates | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`), `flake.lock` restore on failed `nix eval`, `nh`, `nvd`, `nom` |
+| `enyxma.update` | Safe Updates | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`, `doctor`), `flake.lock` restore on failed `nix eval`, `nh`, `nvd`, `nom` |
 
 ---
 
