@@ -443,7 +443,7 @@
             add("shell", "enyxma-shell PATH", "WARN", str(e))
 
     cfg_dir = os.path.join(os.path.expanduser("~"), ".config", "enyxma")
-    for fname in ("settings.json", "colors.json", "wallpaper.json"):
+    for fname in ("settings.json", "colors.json"):
         fpath = os.path.join(cfg_dir, fname)
         if not os.path.exists(fpath):
             add("shell", f"enyxma/{fname}", "WARN", "Henuz olusturulmamis")
