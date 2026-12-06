@@ -69,8 +69,6 @@ in {
       };
     };
 
-    zramSwap.enable = lib.mkDefault true;
-
     time.timeZone = lib.mkDefault cfg.timeZone;
     i18n.defaultLocale = lib.mkDefault cfg.locale;
 

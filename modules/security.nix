@@ -48,10 +48,14 @@ in {
       "fs.suid_dumpable" = lib.mkOverride 900 0;
     };
 
-    environment.systemPackages = lib.mkIf cfg.banNpm [
-      blockedNpm
-      blockedNpx
-      pkgs.pnpm
-    ];
+    environment.systemPackages =
+      [
+        pkgs.hyprpolkitagent
+      ]
+      ++ lib.optionals cfg.banNpm [
+        blockedNpm
+        blockedNpx
+        pkgs.pnpm
+      ];
   };
 }

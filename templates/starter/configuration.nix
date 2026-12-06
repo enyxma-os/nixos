@@ -7,6 +7,11 @@
 
   networking.hostName = lib.mkDefault "enyxma-host";
 
+  boot.loader = {
+    systemd-boot.enable = lib.mkDefault true;
+    efi.canTouchEfiVariables = lib.mkDefault true;
+  };
+
   enyxma = {
     core = {
       enable = true;
@@ -16,6 +21,7 @@
     security.enable = true;
     network.enable = true;
     audio.enable = true;
+    hardware.enable = true;
     desktop = {
       enable = true;
       hyprland.enable = true;

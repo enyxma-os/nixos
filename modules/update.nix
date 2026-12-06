@@ -232,12 +232,31 @@
         exit 0
       fi
 
+      if ! nix eval --raw "$FLAKE_DIR#nixosConfigurations.$TARGET_HOST.config.system.build.toplevel.name" >/dev/null 2>&1; then
+        echo -e "''${YELLOW}Hata:''${RESET} $FLAKE_DIR icinde '$TARGET_HOST' hedefi bulunamadi."
+        exit 1
+      fi
+
+      LOCK_BACKUP=""
+      if [ -f "$FLAKE_DIR/flake.lock" ]; then
+        LOCK_BACKUP=$(mktemp)
+        cp "$FLAKE_DIR/flake.lock" "$LOCK_BACKUP"
+      fi
+
       echo -e "Guncellenecek girdiler: ''${CYAN}$INPUTS''${RESET}"
       (cd "$FLAKE_DIR" && nix flake update $INPUTS)
 
       echo ""
       echo -e "''${CYAN}✦ Yapilandirma dogrulaniyor (nix eval)...''${RESET}"
-      DRV=$(nix eval --raw "$FLAKE_DIR#nixosConfigurations.$TARGET_HOST.config.system.build.toplevel.drvPath")
+      if ! DRV=$(nix eval --raw "$FLAKE_DIR#nixosConfigurations.$TARGET_HOST.config.system.build.toplevel.drvPath"); then
+        if [ -n "$LOCK_BACKUP" ] && [ -f "$LOCK_BACKUP" ]; then
+          cp "$LOCK_BACKUP" "$FLAKE_DIR/flake.lock"
+          rm -f "$LOCK_BACKUP"
+          echo -e "''${YELLOW}Dogrulama basarisiz oldu; flake.lock eski haline geri alindi.''${RESET}"
+        fi
+        exit 1
+      fi
+      rm -f "$LOCK_BACKUP"
       echo -e "''${GREEN}Dogrulama basarili:''${RESET} $DRV"
 
       ${pkgs.python3}/bin/python3 ${flakeStatusPy} "$FLAKE_DIR" "$STALE_DAYS" --quiet
