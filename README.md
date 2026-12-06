@@ -1,4 +1,4 @@
-# Enyxma OS Core
+# Enyxma OS Core (`v0.2.0`)
 
 > **Language / Dil:** **English** | [Türkçe](./README.tr.md)
 
@@ -28,9 +28,9 @@ All code and configuration in this repository are governed by [CONSTITUTION.md](
 The core system composes external micro-repositories as modular Lego blocks via `flake.nix`:
 
 * **Core Backbone:** `enyxma/nixos` — This repository
-* **Window Manager:** `enyxma/hyprland` — Pure Lua Hyprland layer
+* **Window Manager:** `enyxma/hyprland` — Pure Lua Hyprland layer (`hl.dsp.*`)
 * **Desktop Shell:** `enyxma/shell` — Quickshell-based dual-theme desktop shell & Settings 2.0
-* **Cognitive Backbone:** `enyxma/thornhill` — Event-driven local system service
+* **Screen Recorder:** `enyxma/record` — Zero-copy GPU screen recorder daemon, Studio UI, and RNNoise module
 
 ---
 
@@ -38,12 +38,14 @@ The core system composes external micro-repositories as modular Lego blocks via 
 
 | Module | Scope | Key Capabilities |
 | :--- | :--- | :--- |
-| `enyxma.core` | Base System | Flakes, zramSwap, automatic store optimization, configurable `timeZone` & `locale` with `mkDefault`, core CLI tools |
-| `enyxma.security` | Zero-Trust | Sysctl kernel hardening, polkit, sudo, zero-trust `npm`/`npx` ban |
+| `enyxma.core` | Base System | Flakes, Lix (`useLix`), automatic store optimization, configurable `timeZone` & `locale` with `mkDefault`, core CLI tools |
+| `enyxma.hardware` | Hardware & Power | `hardware.graphics`, redistributable firmware, `zramSwap` (`zstd`) |
+| `enyxma.security` | Zero-Trust | Sysctl kernel hardening, polkit + `hyprpolkitagent`, sudo, zero-trust `npm`/`npx` ban |
 | `enyxma.network` | Network & Firewall | NetworkManager, TCP SYN cookies, strict firewall rules |
 | `enyxma.audio` | Audio Stack | Low-latency PipeWire, WirePlumber, PulseAudio compatibility |
 | `enyxma.persistence` | Native Impermanence | `/persist` Btrfs bind-mount directory and file management |
-| `enyxma.desktop` | Graphics Stack | Hyprland, Wayland environment variables, XDG portals, fonts |
+| `enyxma.desktop` | Graphics Stack | Hyprland, Wayland environment variables, XDG portals, SDDM, fonts |
+| `enyxma.update` | Safe Updates | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`), `flake.lock` restore on failed `nix eval`, `nh`, `nvd`, `nom` |
 
 ---
 
@@ -76,53 +78,56 @@ nix flake init -t git+https://codeberg.org/enyxma/nixos
 
 ### 1. Target Machine Configuration
 
-Generate the hardware profile on the target system and wire it into `hosts/<hostname>.nix`:
+Generate `hardware-configuration.nix` on the target system and wire it into `configuration.nix` (matching `templates/starter/`):
 
 ```bash
 # Generate hardware profile:
-sudo nixos-generate-config --root /mnt
+sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix
 ```
 
-Enable the desired modules declaratively in `hosts/<hostname>.nix`:
+Enable the desired modules declaratively in `configuration.nix`:
 
 ```nix
-{ ... }:
+{ lib, ... }:
 {
   imports = [
-    ./hardware.nix
+    ./hardware-configuration.nix
   ];
 
-  networking.hostName = "my-machine";
+  networking.hostName = lib.mkDefault "enyxma-host";
+
+  boot.loader = {
+    systemd-boot.enable = lib.mkDefault true;
+    efi.canTouchEfiVariables = lib.mkDefault true;
+  };
 
   enyxma = {
     core = {
       enable = true;
-      timeZone = "UTC";
-      locale = "en_US.UTF-8";
+      timeZone = lib.mkDefault "UTC";
+      locale = lib.mkDefault "en_US.UTF-8";
     };
     security.enable = true;
     network.enable = true;
     audio.enable = true;
-    persistence.enable = true;
-    desktop.enable = true;
+    hardware.enable = true;
+    desktop = {
+      enable = true;
+      hyprland.enable = true;
+    };
+    shell.enable = true;
+    record.enable = true;
   };
+
+  system.stateVersion = "26.05";
 }
 ```
 
-### 2. Quick Desktop Integration
-
-Attach `enyxma/hyprland` and `enyxma/shell` declaratively to your system or Home Manager layer:
-
-```nix
-enyxma.desktop.hyprland.enable = true;
-enyxma.shell.enable = true;
-```
-
-### 3. Build and Activate
+### 2. Build and Activate
 
 ```bash
 # Activate configuration:
-sudo nixos-rebuild switch --flake .#my-machine
+sudo nixos-rebuild switch --flake .#enyxma-host
 ```
 
 ---

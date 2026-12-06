@@ -1,4 +1,4 @@
-# Enyxma OS Core
+# Enyxma OS Core (`v0.2.0`)
 
 > **Dil / Language:** [English](./README.md) | **Türkçe**
 
@@ -28,9 +28,9 @@ Bu depodaki tüm kod ve yapılandırmalar [CONSTITUTION.md](./CONSTITUTION.md) h
 Çekirdek sistem, harici mikro arayüz repolarını `flake.nix` üzerinden modüler Lego parçaları olarak sisteme bağlar:
 
 * **Çekirdek Omurga:** `enyxma/nixos` — Bu depo
-* **Pencere Yöneticisi:** `enyxma/hyprland` — Saf Lua Hyprland katmanı
+* **Pencere Yöneticisi:** `enyxma/hyprland` — Saf Lua Hyprland katmanı (`hl.dsp.*`)
 * **Masaüstü Kabuğu:** `enyxma/shell` — Quickshell tabanlı çift temalı masaüstü kabuğu ve Ayarlar 2.0
-* **Bilişsel Omurga:** `enyxma/thornhill` — Olay tabanlı yerel sistem servisi
+* **Ekran Kaydedici:** `enyxma/record` — Sıfır kopya GPU ekran kaydedici, Stüdyo arayüzü ve PipeWire RNNoise modülü
 
 ---
 
@@ -38,12 +38,14 @@ Bu depodaki tüm kod ve yapılandırmalar [CONSTITUTION.md](./CONSTITUTION.md) h
 
 | Modül | Tanım | Temel Yetenekler |
 | :--- | :--- | :--- |
-| `enyxma.core` | Taban Sistem | Flakes, zramSwap, otomatik store optimizasyonu, temel CLI araçları |
-| `enyxma.security` | Sıfır Güven | Sysctl çekirdek sertleştirme, polkit, sudo, zero-trust npm/npx yasağı |
+| `enyxma.core` | Taban Sistem | Flakes, Lix (`useLix`), otomatik store optimizasyonu, temel CLI araçları |
+| `enyxma.hardware` | Donanım ve Bellek | `hardware.graphics`, firmware paketleri, `zramSwap` (`zstd`) |
+| `enyxma.security` | Sıfır Güven | Sysctl çekirdek sertleştirme, polkit + `hyprpolkitagent`, sudo, zero-trust npm/npx yasağı |
 | `enyxma.network` | Ağ ve Güvenlik Duvarı | NetworkManager, TCP SYN cookies, sıkı firewall kuralları |
 | `enyxma.audio` | Ses Yığını | Düşük gecikmeli PipeWire, WirePlumber, PulseAudio uyumluluğu |
 | `enyxma.persistence` | Yerel Impermanence | `/persist` Btrfs bind-mount dizin ve dosya yönetimi |
-| `enyxma.desktop` | Grafik Altyapısı | Hyprland, Wayland ortam değişkenleri, XDG portalları, fontlar |
+| `enyxma.desktop` | Grafik Altyapısı | Hyprland, Wayland ortam değişkenleri, XDG portalları, SDDM, fontlar |
+| `enyxma.update` | Güvenli Güncelleme | `enyxma` / `enyxma-update` (`status`, `apply`, `check`, `rollback`), başarısız `nix eval` durumunda `flake.lock` geri alma, `nh`, `nvd`, `nom` |
 
 ---
 
@@ -75,49 +77,56 @@ nix flake init -t git+https://codeberg.org/enyxma/nixos
 ```
 
 ### 1. Hedef Makine Yapılandırması
-Hedef sistemde donanım yapılandırması üretilir ve `hosts/<makine-adi>.nix` içine bağlanır:
+Hedef sistemde `hardware-configuration.nix` üretilir ve `configuration.nix` içine bağlanır (`templates/starter/` ile birebir uyumlu):
 
 ```bash
 # Donanım profilini oluşturun:
-sudo nixos-generate-config --root /mnt
+sudo nixos-generate-config --show-hardware-config > hardware-configuration.nix
 ```
 
-`hosts/<makine-adi>.nix` dosyası ilgili modülleri deklaratif olarak etkinleştirir:
+`configuration.nix` dosyası ilgili modülleri deklaratif olarak etkinleştirir:
 
 ```nix
-{ modulesPath, ... }:
+{ lib, ... }:
 {
   imports = [
-    ./hardware.nix
+    ./hardware-configuration.nix
   ];
 
-  networking.hostName = "makine-adi";
+  networking.hostName = lib.mkDefault "enyxma-host";
+
+  boot.loader = {
+    systemd-boot.enable = lib.mkDefault true;
+    efi.canTouchEfiVariables = lib.mkDefault true;
+  };
 
   enyxma = {
-    core.enable = true;
+    core = {
+      enable = true;
+      timeZone = lib.mkDefault "UTC";
+      locale = lib.mkDefault "en_US.UTF-8";
+    };
     security.enable = true;
     network.enable = true;
     audio.enable = true;
-    persistence.enable = true;
-    desktop.enable = true;
+    hardware.enable = true;
+    desktop = {
+      enable = true;
+      hyprland.enable = true;
+    };
+    shell.enable = true;
+    record.enable = true;
   };
+
+  system.stateVersion = "26.05";
 }
 ```
 
-### 2. Hızlı Masaüstü Entegrasyonu
-
-`enyxma/hyprland` ve `enyxma/shell` modüllerini sisteme veya Home Manager katmanına deklaratif olarak eklemek için:
-
-```nix
-enyxma.desktop.hyprland.enable = true;
-enyxma.shell.enable = true;
-```
-
-### 3. Sistemi Derleme ve Aktif Etme
+### 2. Sistemi Derleme ve Aktif Etme
 
 ```bash
 # Yeni yapılandırmayı devreye alma:
-sudo nixos-rebuild switch --flake .#<makine-adi>
+sudo nixos-rebuild switch --flake .#enyxma-host
 ```
 
 ---
