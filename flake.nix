@@ -125,5 +125,12 @@
         ];
       };
     };
+
+    checks.x86_64-linux.test-enyxma-eval =
+      let
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      in
+      pkgs.writeText "test-enyxma-eval-ok"
+        (builtins.unsafeDiscardStringContext self.nixosConfigurations.test-enyxma.config.system.build.toplevel.drvPath);
   };
 }
