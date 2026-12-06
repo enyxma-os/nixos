@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796550372,
-        "narHash": "sha256-wkgNK3IGaB7t/83x7YkJh5E6cRii+td2vKjD2X2iCkM=",
+        "lastModified": 1796558600,
+        "narHash": "sha256-97jh+8ZAzo/n/j0yV+63msPWhT4KaRy/AuEipcZ8csc=",
         "ref": "refs/heads/main",
-        "rev": "31e7f74bb4bdcb35d328b08289d5a2b65c46b019",
-        "revCount": 70,
+        "rev": "4ed5f8e24c825ffa9394a521ca492fa2ca965659",
+        "revCount": 71,
         "type": "git",
         "url": "https://codeberg.org/enyxma/hyprland"
       },
@@ -97,11 +97,11 @@
         "quickshell": "quickshell"
       },
       "locked": {
-        "lastModified": 1796557902,
-        "narHash": "sha256-WaHHOdpWBk/3JQZEbVk+pUyz5AzPhdODWF+0iczIRZM=",
+        "lastModified": 1796558593,
+        "narHash": "sha256-SzEqIjAfZa8rM8/TKUV+hy9fiiZRU4NDU7iKaob6Tac=",
         "ref": "refs/heads/main",
-        "rev": "1d93305225c310bf2f310b6abadf318ddc2c37dc",
-        "revCount": 128,
+        "rev": "18df8a147ac774115d1e6a0c9de70c059ae410a4",
+        "revCount": 129,
         "type": "git",
         "url": "https://codeberg.org/enyxma/shell"
       },
