@@ -150,7 +150,7 @@ in {
       power-profiles-daemon.enable = lib.mkDefault true;
       xserver.enable = lib.mkIf cfg.sddm.enable (lib.mkDefault true);
       displayManager = lib.mkIf cfg.sddm.enable {
-        defaultSession = lib.mkIf config.enyxma.desktop.hyprland.enable (lib.mkDefault "hyprland-uwsm");
+        defaultSession = lib.mkIf ((config.enyxma.desktop.hyprland.enable or false) || (config.programs.hyprland.enable or false)) (lib.mkDefault "hyprland-uwsm");
         sddm = {
           enable = lib.mkDefault true;
           wayland.enable = lib.mkDefault true;
