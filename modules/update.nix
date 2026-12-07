@@ -226,6 +226,13 @@
       echo -e "''${BOLD}Guncelleme Grubu:''${RESET} $GROUP"
       echo ""
 
+      AVAIL_GB=$(df -BG --output=avail /nix/store 2>/dev/null | tail -n 1 | tr -dc '0-9' || echo "99")
+      if [ -n "$AVAIL_GB" ] && [ "$AVAIL_GB" -lt 5 ]; then
+        echo -e "''${YELLOW}Yetersiz disk alani:''${RESET} /nix/store uzerinde yalnizca ''${AVAIL_GB} GiB bos yer var (en az 5 GiB onerilir)."
+        echo -e "Once ''${CYAN}nh clean all''${RESET} ile eski nesilleri temizleyip tekrar deneyin."
+        exit 1
+      fi
+
       INPUTS=$(${pkgs.python3}/bin/python3 ${flakeStatusPy} "$FLAKE_DIR" "$STALE_DAYS" --quiet --list-group "$GROUP")
       if [ -z "$INPUTS" ]; then
         echo -e "''${YELLOW}Bu grup icin guncellenecek girdi bulunamadi.''${RESET}"
