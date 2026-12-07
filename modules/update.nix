@@ -102,10 +102,10 @@
             return
 
         if stale_count == 0:
-            summary_tr = f"Tum girdiler guncel · En eski {oldest_days} gun"
-            summary_en = f"All inputs fresh · Oldest {oldest_days}d"
+            summary_tr = f"Tüm girdiler güncel · En eski {oldest_days} gün"
+            summary_en = f"All inputs up to date · Oldest {oldest_days}d"
         else:
-            summary_tr = f"{stale_count} girdi {stale_days} gunden eski · En eski {oldest_days} gun"
+            summary_tr = f"{stale_count} girdi {stale_days} günden eski · En eski {oldest_days} gün"
             summary_en = f"{stale_count} inputs older than {stale_days}d · Oldest {oldest_days}d"
 
         cache_root = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
