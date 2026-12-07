@@ -97,11 +97,11 @@
         "quickshell": "quickshell"
       },
       "locked": {
-        "lastModified": 1796606615,
-        "narHash": "sha256-dviOrRGAG4AhNKqBA8sxDFOg8915OKy9VHyPrpvbiGA=",
+        "lastModified": 1796607225,
+        "narHash": "sha256-5HXt76QKrNoViRCM/3OtXfSfsFOl7ChdoMHYip/8l34=",
         "ref": "refs/heads/main",
-        "rev": "c946a30ecc89f8d1dfb944e2654c3f0d183ea840",
-        "revCount": 140,
+        "rev": "565b6a66b6cdff42b7c062c57efc6f821a10bfc0",
+        "revCount": 141,
         "type": "git",
         "url": "https://codeberg.org/enyxma/shell"
       },
