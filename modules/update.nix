@@ -245,13 +245,21 @@
       fi
 
       LOCK_BACKUP=""
+      cleanup_lock_backup() {
+        if [ -n "$LOCK_BACKUP" ] && [ -f "$LOCK_BACKUP" ]; then
+          rm -f "$LOCK_BACKUP"
+        fi
+      }
+      trap cleanup_lock_backup EXIT
+
       if [ -f "$FLAKE_DIR/flake.lock" ]; then
         LOCK_BACKUP=$(mktemp)
         cp "$FLAKE_DIR/flake.lock" "$LOCK_BACKUP"
       fi
 
       echo -e "Guncellenecek girdiler: ''${CYAN}$INPUTS''${RESET}"
-      (cd "$FLAKE_DIR" && nix flake update $INPUTS)
+      read -r -a INPUT_ARR <<< "$INPUTS"
+      (cd "$FLAKE_DIR" && nix flake update "''${INPUT_ARR[@]}")
 
       echo ""
       echo -e "''${CYAN}✦ Yapilandirma dogrulaniyor (nix eval)...''${RESET}"
@@ -484,15 +492,24 @@
         else:
             add("record", "enyxma-record IPC", "WARN", err_r or "Daemon yanit vermedi")
 
-    log_path = "/tmp/enyxma-doctor.log"
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR")
+    log_path = os.path.join(runtime_dir, "enyxma-doctor.log") if runtime_dir and os.path.isdir(runtime_dir) else None
     if WRITE_LOGS:
         _, j_out, _ = run([
             "journalctl", "--user",
             "-u", "enyxma-shell", "-u", "enyxma-recordd", "-u", "enyxma-record-studio",
             "-b", "-n", "120", "--no-pager"
         ], env=env, timeout=6)
-        with open(log_path, "w", encoding="utf-8") as lf:
-            lf.write(json.dumps(checks, indent=2, ensure_ascii=False) + "\n\n=== USER JOURNAL ===\n" + j_out + "\n")
+        payload = json.dumps(checks, indent=2, ensure_ascii=False) + "\n\n=== USER JOURNAL ===\n" + j_out + "\n"
+        if log_path:
+            fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as lf:
+                lf.write(payload)
+        else:
+            import tempfile
+            fd, log_path = tempfile.mkstemp(prefix="enyxma-doctor-", suffix=".log")
+            with os.fdopen(fd, "w", encoding="utf-8") as lf:
+                lf.write(payload)
 
     ok_n = sum(1 for c in checks if c["status"] == "OK")
     warn_n = sum(1 for c in checks if c["status"] == "WARN")
@@ -617,6 +634,11 @@ in {
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${enyxmaUpdate}/bin/enyxma-update status --quiet --notify";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        PrivateNetwork = true;
+        RestrictSUIDSGID = true;
+        LockPersonality = true;
       };
     };
 

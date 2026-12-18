@@ -32,7 +32,10 @@ in {
 
   config = lib.mkIf cfg.enable {
     security = {
-      sudo.enable = lib.mkDefault true;
+      sudo = {
+        enable = lib.mkDefault true;
+        execWheelOnly = lib.mkDefault true;
+      };
       polkit.enable = lib.mkDefault true;
     };
 
@@ -69,6 +72,8 @@ in {
         Restart = "on-failure";
         RestartSec = 1;
         TimeoutStopSec = 10;
+        PrivateTmp = true;
+        LockPersonality = true;
       };
     };
   };

@@ -26,9 +26,9 @@ in {
     };
 
     boot.kernel.sysctl = {
-      "net.ipv4.tcp_syncookies" = lib.mkOverride 900 1;
-      "net.ipv4.conf.all.rp_filter" = lib.mkOverride 900 1;
-      "net.ipv4.conf.default.rp_filter" = lib.mkOverride 900 1;
+      "net.ipv4.tcp_syncookies" = lib.mkDefault 1;
+      "net.ipv4.conf.all.rp_filter" = lib.mkDefault 1;
+      "net.ipv4.conf.default.rp_filter" = lib.mkDefault 1;
     };
   };
 }

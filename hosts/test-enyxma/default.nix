@@ -46,19 +46,18 @@
   # Makine Adı
   networking.hostName = "test-enyxma";
 
-  # Kullanıcı Tanımları: void ve root güvenli hash ile yapılandırıldı
+  # Kullanıcı Tanımları: test VM için ilk kurulum parolası (üretimde sops-nix / SSH anahtarı kullanın)
   users = {
-    mutableUsers = false;
+    mutableUsers = true;
     users = {
       void = {
         isNormalUser = true;
         extraGroups = ["wheel" "networkmanager"];
-        hashedPassword = "$6$uP5VDNH2QMG14JFl$BGju.dvUCCLqXvTK4oxGh6DXiK.UwNOI9h6jxwK.vBaJ0l5aFgSbHhar6aRnh4ezKvO4ewarfrE8HVi08Zyef/";
+        initialPassword = "enyxma-test";
         openssh.authorizedKeys.keys = [
           # "ssh-ed25519 AAAA... user@host"
         ];
       };
-      root.hashedPassword = "$6$uP5VDNH2QMG14JFl$BGju.dvUCCLqXvTK4oxGh6DXiK.UwNOI9h6jxwK.vBaJ0l5aFgSbHhar6aRnh4ezKvO4ewarfrE8HVi08Zyef/";
     };
   };
 

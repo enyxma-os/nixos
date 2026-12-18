@@ -46,7 +46,7 @@ in {
           value = {
             device = "${cfg.persistPath}${dir}";
             fsType = "none";
-            options = ["bind" "noexec" "nodev"];
+            options = ["bind" "noexec" "nodev" "nosuid"];
             depends = [cfg.persistPath];
           };
         })
@@ -63,6 +63,10 @@ in {
       ++ (map (file: "L+ ${file} - - - - ${cfg.persistPath}${file}") cfg.files)
       ++ [
         "z ${cfg.persistPath}/etc/NetworkManager/system-connections 0700 root root -"
-      ];
+        "z ${cfg.persistPath}/var/lib/bluetooth 0700 root root -"
+        "z ${cfg.persistPath}/etc/ssh/ssh_host_ed25519_key 0600 root root -"
+        "z ${cfg.persistPath}/etc/ssh/ssh_host_rsa_key 0600 root root -"
+      ]
+      ++ lib.optional config.services.displayManager.sddm.enable "z ${cfg.persistPath}/var/lib/sddm 0750 sddm sddm -";
   };
 }
