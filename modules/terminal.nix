@@ -17,11 +17,9 @@ in {
       systemPackages = with pkgs; [
         kitty
         foot
-        starship
         fastfetch
         eza
         bat
-        zoxide
         fzf
         ripgrep
         fd

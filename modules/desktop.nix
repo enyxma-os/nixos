@@ -142,8 +142,6 @@ in {
         sddmThemePkg
       ];
 
-    security.pam.services.swaylock = {};
-
     services = {
       upower.enable = lib.mkDefault true;
       udisks2.enable = lib.mkDefault true;
