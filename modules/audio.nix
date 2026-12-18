@@ -21,11 +21,11 @@ in {
     security.rtkit.enable = lib.mkDefault true;
 
     services.pipewire = {
-      enable = true;
-      alsa.enable = true;
-      alsa.support32Bit = true;
-      pulse.enable = true;
-      wireplumber.enable = true;
+      enable = lib.mkDefault true;
+      alsa.enable = lib.mkDefault true;
+      alsa.support32Bit = lib.mkDefault true;
+      pulse.enable = lib.mkDefault true;
+      wireplumber.enable = lib.mkDefault true;
 
       extraConfig.pipewire."92-low-latency" = lib.mkIf cfg.lowLatency {
         "context.properties" = {

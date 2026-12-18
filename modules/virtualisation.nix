@@ -30,7 +30,7 @@ in {
 
   config = lib.mkIf cfg.enable {
     virtualisation.libvirtd = {
-      enable = true;
+      enable = lib.mkDefault true;
       qemu = {
         package = lib.mkDefault pkgs.qemu_kvm;
         runAsRoot = lib.mkDefault true;

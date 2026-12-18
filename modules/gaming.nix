@@ -19,17 +19,17 @@ in {
   config = lib.mkIf cfg.enable {
     programs = {
       steam = {
-        enable = true;
+        enable = lib.mkDefault true;
         remotePlay.openFirewall = lib.mkDefault true;
       };
 
       gamescope = {
-        enable = true;
+        enable = lib.mkOverride 900 true;
         capSysNice = lib.mkDefault true;
       };
 
       gamemode = {
-        enable = true;
+        enable = lib.mkDefault true;
         enableRenice = lib.mkDefault true;
         settings = {
           general = {

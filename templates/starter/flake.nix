@@ -7,6 +7,9 @@
     enyxma = {
       url = "git+https://codeberg.org/enyxma/nixos";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.hyprland.follows = "enyxma-hyprland";
+      inputs.shell.follows = "enyxma-shell";
+      inputs.record.follows = "enyxma-record";
     };
 
     enyxma-hyprland = {
