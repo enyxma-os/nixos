@@ -430,7 +430,7 @@
         else:
             add("hyprland", "hyprctl configerrors", "WARN", err or "Hyprland soketine ulasilamadi")
 
-        rc_ev, out_ev, err_ev = run(["hyprctl", "eval", "local _ = hl.dsp.focus({ workspace = 1 })"], env=env)
+        rc_ev, out_ev, err_ev = run(["hyprctl", "eval", "assert(type(hl) == 'table' and type(hl.dsp) == 'table')"], env=env)
         if rc_ev == 0 and out_ev == "ok":
             add("hyprland", "Lua Dispatcher API", "OK", "hl.dsp.* canli dogrulandi")
         else:
