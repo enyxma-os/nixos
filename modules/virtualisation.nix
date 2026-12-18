@@ -46,8 +46,6 @@ in {
       ];
     };
 
-    services.spice-vdagentd.enable = lib.mkDefault true;
-
     environment.systemPackages = [
       pkgs.virt-manager
       pkgs.virt-viewer

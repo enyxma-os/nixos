@@ -150,7 +150,6 @@ in {
       gvfs.enable = lib.mkDefault true;
       tumbler.enable = lib.mkDefault true;
       power-profiles-daemon.enable = lib.mkDefault true;
-      xserver.enable = lib.mkIf cfg.sddm.enable (lib.mkDefault true);
       displayManager = lib.mkIf cfg.sddm.enable {
         defaultSession = lib.mkIf ((config.enyxma.desktop.hyprland.enable or false) || (config.programs.hyprland.enable or false)) (lib.mkDefault "hyprland-uwsm");
         sddm = {
