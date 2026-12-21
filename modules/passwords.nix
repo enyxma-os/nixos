@@ -29,7 +29,6 @@ in {
         Restart = "on-failure";
         RestartSec = "3s";
         NoNewPrivileges = true;
-        PrivateTmp = true;
         RestrictSUIDSGID = true;
         LockPersonality = true;
       };
