@@ -476,8 +476,11 @@
     # 4. Audio, Portals & Record
     for unit in ("pipewire", "wireplumber", "xdg-desktop-portal", "xdg-desktop-portal-hyprland", "enyxma-recordd", "enyxma-record-studio"):
         rc_u, out_u, _ = run(["systemctl", "--user", "is-active", unit], env=env)
-        st = "OK" if rc_u == 0 else ("WARN" if unit.startswith("enyxma-record") else "FAIL")
-        add("services", unit, st, out_u or "inactive")
+        if unit == "enyxma-record-studio" and rc_u != 0 and shutil.which("enyxma-record-studio"):
+            add("services", unit, "OK", "on-demand (hazir)")
+        else:
+            st = "OK" if rc_u == 0 else ("WARN" if unit.startswith("enyxma-record") else "FAIL")
+            add("services", unit, st, out_u or "inactive")
 
     plugin_manifest = os.path.join(cfg_dir, "plugins", "record", "manifest.json")
     if os.path.exists(plugin_manifest):
