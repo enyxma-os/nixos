@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Enyxma
+Description=Native Solid/Glass login theme for Enyxma OS
+Author=Enyxma OS
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

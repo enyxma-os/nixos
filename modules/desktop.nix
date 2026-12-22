@@ -5,60 +5,23 @@
   ...
 }: let
   cfg = config.enyxma.desktop;
-  sddmThemePkg = pkgs.sddm-astronaut.override {
-    themeConfig = {
-      Background = "Backgrounds/astronaut.png";
-      DimBackground = "0.4";
-      CropBackground = "true";
-
-      PartialBlur = "true";
-      HaveFormBackground = "true";
-      FormPosition = "center";
-      RoundCorners = "12";
-
-      HideVirtualKeyboard = "true";
-
-      HeaderTextColor = "#c0caf5";
-      DateTextColor = "#a9b1d6";
-      TimeTextColor = "#7aa2f7";
-
-      BackgroundColor = "#1a1b26";
-      DimBackgroundColor = "#1a1b26";
-      FormBackgroundColor = "#1f2335";
-
-      LoginFieldBackgroundColor = "#24283b";
-      PasswordFieldBackgroundColor = "#24283b";
-      LoginFieldTextColor = "#c0caf5";
-      PasswordFieldTextColor = "#c0caf5";
-      UserIconColor = "#7aa2f7";
-      PasswordIconColor = "#7aa2f7";
-      PlaceholderTextColor = "#565f89";
-      WarningColor = "#292e42";
-
-      LoginButtonBackgroundColor = "#7aa2f7";
-      LoginButtonTextColor = "#1a1b26";
-
-      SystemButtonsIconsColor = "#c0caf5";
-      SessionButtonTextColor = "#c0caf5";
-
-      DropdownBackgroundColor = "#1f2335";
-      DropdownSelectedBackgroundColor = "#292e42";
-      DropdownTextColor = "#c0caf5";
-
-      HighlightBackgroundColor = "#292e42";
-      HighlightBorderColor = "#7aa2f7";
-      HighlightTextColor = "#7aa2f7";
-
-      HoverUserIconColor = "#7dcfff";
-      HoverPasswordIconColor = "#7dcfff";
-      HoverSystemButtonsIconsColor = "#7dcfff";
-      HoverSessionButtonTextColor = "#7dcfff";
-
-      ForceLastUser = "true";
-      PasswordFocus = "true";
-      HideCompletePassword = "true";
-    };
-  };
+  sddmThemeSrc = ../assets/sddm-theme;
+  sddmWallpaperLine =
+    if cfg.sddm.wallpaper != null
+    then "backgroundPath=${cfg.sddm.wallpaper}"
+    else "backgroundPath=";
+  sddmThemeConf = pkgs.writeText "enyxma-sddm-theme.conf" ''
+    [General]
+    styleProfile=${cfg.sddm.style}
+    accentColor=${cfg.sddm.accent}
+    ${sddmWallpaperLine}
+  '';
+  sddmThemePkg = pkgs.runCommandLocal "enyxma-sddm-theme" {} ''
+    mkdir -p "$out/share/sddm/themes/enyxma"
+    cp ${sddmThemeSrc}/metadata.desktop "$out/share/sddm/themes/enyxma/metadata.desktop"
+    cp ${sddmThemeSrc}/Main.qml "$out/share/sddm/themes/enyxma/Main.qml"
+    cp ${sddmThemeConf} "$out/share/sddm/themes/enyxma/theme.conf"
+  '';
 in {
   options.enyxma.desktop = {
     enable = lib.mkEnableOption "Enyxma Wayland Desktop Infrastructure";
@@ -69,10 +32,30 @@ in {
       description = "Install default file manager (Thunar) and browser (LibreWolf).";
     };
 
-    sddm.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Enable SDDM Wayland login manager with Enyxma Tokyo Night Storm theme.";
+    sddm = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Enable SDDM Wayland login manager with the native Enyxma Qt6 theme.";
+      };
+
+      style = lib.mkOption {
+        type = lib.types.enum ["solid" "glass"];
+        default = "solid";
+        description = "Surface profile for the Enyxma SDDM login card.";
+      };
+
+      accent = lib.mkOption {
+        type = lib.types.str;
+        default = "#f0b429";
+        description = "Primary accent hex color for the Enyxma SDDM theme.";
+      };
+
+      wallpaper = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional background image path for the Enyxma SDDM theme.";
+      };
     };
 
     fonts.enable = lib.mkOption {
@@ -153,13 +136,9 @@ in {
         sddm = {
           enable = lib.mkDefault true;
           wayland.enable = lib.mkDefault true;
-          theme = lib.mkDefault "sddm-astronaut-theme";
-          extraPackages = [
-            pkgs.kdePackages.qtmultimedia
-            pkgs.kdePackages.qtsvg
-          ];
+          theme = lib.mkDefault "enyxma";
           settings.Theme = {
-            CursorTheme = lib.mkDefault "breeze_cursors";
+            CursorTheme = lib.mkDefault "Bibata-Modern-Classic";
             CursorSize = lib.mkDefault "24";
           };
         };
