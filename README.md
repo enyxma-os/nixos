@@ -26,7 +26,7 @@ Enyxma OS composes independent repositories via `flake.nix`:
 
 - `enyxma/nixos` — NixOS core, hardware, security, Btrfs persistence, and safe updates
 - `enyxma/hyprland` — Pure Lua Hyprland configuration (`hl.dsp.*`)
-- `enyxma/shell` — Dual-theme Quickshell desktop shell, Settings, and Enyxma Kit
+- `enyxma/shell` — Adaptive Solid/Glass Quickshell desktop shell, Settings, and Enyxma Kit
 - `enyxma/record` — Zero-copy GPU screen recorder daemon, Studio UI, and PipeWire RNNoise
 
 ## Core Modules

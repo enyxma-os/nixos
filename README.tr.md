@@ -26,7 +26,7 @@ Enyxma OS bağımsız repoları `flake.nix` üzerinden birleştirir:
 
 - `enyxma/nixos` — NixOS çekirdek, donanım, güvenlik, Btrfs kalıcılık ve güvenli güncelleme
 - `enyxma/hyprland` — Saf Lua Hyprland yapılandırması (`hl.dsp.*`)
-- `enyxma/shell` — Çift temalı Quickshell masaüstü kabuğu, Ayarlar ve Enyxma Kit
+- `enyxma/shell` — Solid/Glass yüzey profilli Quickshell masaüstü kabuğu, Ayarlar ve Enyxma Kit
 - `enyxma/record` — Sıfır kopya GPU ekran kaydedici, Stüdyo arayüzü ve PipeWire RNNoise
 
 ## Çekirdek Modüller
