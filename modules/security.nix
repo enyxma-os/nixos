@@ -63,9 +63,10 @@ in {
 
     systemd.user.services.hyprpolkitagent = {
       description = "Hyprland Polkit Authentication Agent";
-      wantedBy = [ "graphical-session.target" ];
-      wants = [ "graphical-session.target" ];
-      after = [ "graphical-session.target" ];
+      wantedBy = ["graphical-session.target"];
+      partOf = ["graphical-session.target"];
+      requisite = ["graphical-session.target"];
+      after = ["graphical-session.target"];
       serviceConfig = {
         Type = "simple";
         ExecStart = "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent";
